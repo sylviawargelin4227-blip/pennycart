@@ -13,11 +13,15 @@ import {
   setDoc
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-const FIREBASE_CONFIG = {
-  apiKey: 'YOUR_FIREBASE_API_KEY',
-  authDomain: 'YOUR_PROJECT.firebaseapp.com',
-  projectId: 'YOUR_PROJECT_ID',
-  appId: 'YOUR_APP_ID'
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyDKuVDHPV1eMI9d_8J2KQhBCHjO0zlnwfM",
+  authDomain: "hon-140.firebaseapp.com",
+  projectId: "hon-140",
+  storageBucket: "hon-140.firebasestorage.app",
+  messagingSenderId: "221382760467",
+  appId: "1:221382760467:web:84d48329789e73f55287e6",
+  measurementId: "G-JJR9WWLZXR"
 };
 
 const PAGE_SIZE = 6;
