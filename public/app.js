@@ -14,7 +14,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+const FIREBASE_CONFIG = {
   apiKey: "AIzaSyDKuVDHPV1eMI9d_8J2KQhBCHjO0zlnwfM",
   authDomain: "hon-140.firebaseapp.com",
   projectId: "hon-140",
