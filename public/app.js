@@ -264,11 +264,13 @@ async function loadProducts() {
 
     if (data.mode === 'live') {
       statusBannerEl.classList.remove('demo');
-      const storeInfo = data.storeLabel ? ` • Nearest Kroger: ${data.storeLabel}` : '';
-      statusTextEl.textContent = `Live Prices (${data.totalItems} items found${state.zip ? ` near ZIP ${state.zip}` : ''}${storeInfo})`;
+      const storeInfo = data.storeLabel ? ` · Nearest Kroger: ${data.storeLabel}` : '';
+      setStatus(`${data.totalItems} live prices${state.zip ? ` near ${state.cityLabel || 'ZIP ' + state.zip}` : ''}${storeInfo}`);
     } else {
       statusBannerEl.classList.add('demo');
-      statusTextEl.textContent = `Demo Mode (${data.totalItems} reference items). Add KROGER / SERPAPI keys in Render Environment Variables for live local prices.`;
+      // Setup hint is for the site owner, so it goes to the console instead of the page.
+      console.info('PennyCart is in demo mode. Add KROGER / SERPAPI keys in the hosting environment for live local prices.');
+      setStatus(`Showing sample prices for ${data.totalItems} everyday essentials`);
     }
 
     renderProductList(data.items || []);
@@ -289,7 +291,7 @@ async function renderFavoritesView() {
   const pageItems = sorted.slice(start, start + PAGE_SIZE);
 
   statusBannerEl.classList.remove('demo');
-  statusTextEl.textContent = `Showing ${sorted.length} saved favorite item(s)`;
+  setStatus(`${sorted.length} saved favorite${sorted.length === 1 ? '' : 's'}`, { offerZip: false });
 
   if (sorted.length === 0) {
     productListEl.innerHTML =
@@ -338,6 +340,7 @@ function renderProductList(items) {
     const imgSrc = item.image || (item.wikiTopic && state.wikiImageCache[item.wikiTopic]) || FALLBACK_SVG;
     const itemWithResolvedImg = { ...item, image: imgSrc === FALLBACK_SVG ? item.image : imgSrc };
     const favored = isFavorited(item.id);
+    const showCategory = state.category === 'all' || state.category === 'favorites' || Boolean(state.query);
     const retailerCls = getRetailerClass(item.retailer);
     const { whole, cents } = formatPriceParts(item.price);
 
@@ -353,15 +356,15 @@ function renderProductList(items) {
           aria-pressed="${favored}"
         >${favored ? '♥' : '♡'}</button>
 
-        <a class="thumb-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-          <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.title)}" loading="lazy" />
+        <a class="thumb-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+          <img src="${escapeHtml(imgSrc)}" alt="" loading="lazy" />
         </a>
       </div>
 
       <div class="product-info">
         <div class="meta-row">
           <span class="retailer-badge ${retailerCls}">${escapeHtml(item.retailer)}</span>
-          <span class="category-badge">${escapeHtml(item.category)}</span>
+          ${showCategory ? `<span class="category-badge">${escapeHtml(item.category)}</span>` : ''}
         </div>
         <a class="product-title" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
           ${escapeHtml(item.title)}
@@ -379,7 +382,7 @@ function renderProductList(items) {
           <span class="price-cents">.${cents}</span>
         </div>
         <a class="shop-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-          View at ${escapeHtml(item.retailer)} ↗
+          View at ${escapeHtml(item.retailer)} <span aria-hidden="true">↗</span><span class="sr-only">(opens in new tab)</span>
         </a>
       </div>
     `;
@@ -424,6 +427,22 @@ function renderPagination(currentPage, totalPages) {
   paginationEl.appendChild(createBtn('Next »', currentPage + 1, currentPage === totalPages));
 }
 
+// Status line, with a gentle ZIP prompt in place of the old pop-up on first visit.
+function setStatus(text, { offerZip = true } = {}) {
+  statusTextEl.textContent = text;
+  const existing = document.getElementById('statusZipBtn');
+  if (existing) existing.remove();
+  if (offerZip && !state.zip) {
+    const btn = document.createElement('button');
+    btn.id = 'statusZipBtn';
+    btn.type = 'button';
+    btn.className = 'status-link';
+    btn.textContent = 'Add your ZIP for local stores';
+    btn.addEventListener('click', openLocationModal);
+    statusTextEl.append(' · ', btn);
+  }
+}
+
 function updateLocationLabel() {
   if (state.cityLabel) {
     locationDisplayEl.textContent = state.cityLabel;
@@ -434,14 +453,23 @@ function updateLocationLabel() {
   }
 }
 
+let lastFocusBeforeModal = null;
+
 function openLocationModal() {
+  lastFocusBeforeModal = document.activeElement;
   locationErrorEl.classList.add('hidden');
   locationModalEl.classList.remove('hidden');
+  document.getElementById('useGpsBtn').focus();
 }
 
 function closeLocationModal() {
   locationModalEl.classList.add('hidden');
+  if (lastFocusBeforeModal && lastFocusBeforeModal.isConnected) lastFocusBeforeModal.focus();
 }
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !locationModalEl.classList.contains('hidden')) closeLocationModal();
+});
 
 document.getElementById('locationBtn').addEventListener('click', openLocationModal);
 document.getElementById('closeLocModalBtn').addEventListener('click', closeLocationModal);
@@ -534,7 +562,3 @@ document.getElementById('searchForm').addEventListener('submit', (e) => {
 updateFavCount();
 updateLocationLabel();
 loadProducts();
-
-if (!state.zip) {
-  setTimeout(openLocationModal, 500);
-}
