@@ -7,24 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div class="ambient-bg" aria-hidden="true"></div>
-
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
-          </svg>
-        </div>
         <div>
           <h1>PennyCart</h1>
           <p class="tagline">Real-time lowest prices across Walmart, Kroger, Target, Meijer &amp; Amazon</p>
@@ -52,7 +43,7 @@
           </button>
 
           <div id="userChip" class="user-chip hidden">
-            <img id="userAvatar" src="" alt="User avatar" />
+            <span id="userAvatar" class="user-avatar"></span>
             <span id="userName"></span>
             <button id="signOutBtn" type="button" class="sign-out-btn">Sign out</button>
           </div>
@@ -70,7 +61,7 @@
           <input
             id="searchInput"
             type="search"
-            placeholder="Search milk, toilet paper, dish soap…"
+            placeholder="Milk, eggs, soap…"
             aria-label="Search products"
           />
         </div>
@@ -79,44 +70,30 @@
     </div>
 
     <nav class="container category-nav" aria-label="Product Categories">
-      <button class="cat-tab active" data-category="food" type="button">
-        Food
-      </button>
-      <button class="cat-tab" data-category="household" type="button">
-        Household
-      </button>
-      <button class="cat-tab" data-category="cleaning" type="button">
-        Cleaning Supplies
-      </button>
-      <button class="cat-tab" data-category="hygiene" type="button">
-        Hygiene
-      </button>
-      <button class="cat-tab" data-category="all" type="button">
-        All Items
-      </button>
-      <button class="cat-tab fav-tab" data-category="favorites" type="button">
-        Favorites <span id="favCount" class="fav-count-pill">0</span>
+      <button class="cat-tab active" data-category="food" type="button" aria-current="true"><span class="aisle-no" aria-hidden="true">1</span>Food</button>
+      <button class="cat-tab" data-category="household" type="button"><span class="aisle-no" aria-hidden="true">2</span>Household</button>
+      <button class="cat-tab" data-category="cleaning" type="button"><span class="aisle-no" aria-hidden="true">3</span>Cleaning Supplies</button>
+      <button class="cat-tab" data-category="hygiene" type="button"><span class="aisle-no" aria-hidden="true">4</span>Hygiene</button>
+      <button class="cat-tab" data-category="all" type="button">All Items</button>
+      <button class="cat-tab fav-tab" data-category="favorites" type="button">Favorites <span id="favCount" class="fav-count-pill">0</span>
       </button>
     </nav>
   </header>
 
-  <main class="container main-content">
+  <main class="container main-content aisle-layout">
+    <aside id="aisleSign" class="aisle-sign" aria-label="Current aisle"></aside>
+    <div class="aisle-content">
     <div id="statusBanner" class="status-banner">
       <div class="status-left">
         <span class="status-dot" aria-hidden="true"></span>
         <span id="statusText">Loading affordable items...</span>
       </div>
-      <span id="sortBadge" class="sort-badge" hidden>
-        <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M11 5h10M11 9h7M11 13h4M3 17l3 3 3-3M6 18V4"/>
-        </svg>
-        Lowest Price First
-      </span>
     </div>
 
     <section id="productList" class="product-list" aria-live="polite"></section>
 
     <nav id="pagination" class="pagination" aria-label="Pagination"></nav>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -128,7 +105,7 @@
   <div id="locationModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="locModalTitle">
     <div class="modal-card">
       <div class="modal-header">
-        <div class="modal-icon" aria-hidden="true">📍</div>
+        <div class="modal-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg></div>
         <div>
           <h2 id="locModalTitle">Set Your Local Area</h2>
           <p>Match real store inventory and pricing near you.</p>
@@ -136,7 +113,7 @@
       </div>
 
       <button id="useGpsBtn" class="primary-btn full-width" type="button">
-        📡 Use My Current Location
+        Use my current location
       </button>
 
       <div class="divider"><span>OR ENTER ZIP CODE</span></div>

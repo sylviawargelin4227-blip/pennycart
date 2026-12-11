@@ -25,12 +25,24 @@ const FIREBASE_CONFIG = {
 };
 
 const PAGE_SIZE = 6;
+
+// Each department is an aisle: its number, name and the staples its sign lists (matches server CATEGORY_TERMS).
+const AISLES = {
+  food: { no: 1, name: 'Food', terms: ['Milk', 'Eggs', 'Bread', 'Rice', 'Pasta', 'Chicken breast', 'Bananas', 'Peanut butter', 'Cereal'] },
+  household: { no: 2, name: 'Household', terms: ['Toilet paper', 'Paper towels', 'Trash bags', 'Aluminum foil', 'Storage bags', 'Light bulbs', 'Batteries'] },
+  cleaning: { no: 3, name: 'Cleaning', terms: ['Dish soap', 'Laundry detergent', 'All purpose cleaner', 'Bleach', 'Disinfecting wipes', 'Sponges', 'Glass cleaner'] },
+  hygiene: { no: 4, name: 'Hygiene', terms: ['Toothpaste', 'Body wash', 'Shampoo', 'Deodorant', 'Bar soap', 'Toothbrush', 'Hand soap'] }
+};
+
+const HEART_SVG = (filled) =>
+  `<svg viewBox="0 0 24 24" aria-hidden="true" fill="${filled ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-9.6-9C.9 8.2 3 4.5 6.7 4.5c2 0 3.6 1.1 4.6 2.7l.7 1.1.7-1.1c1-1.6 2.6-2.7 4.6-2.7 3.7 0 5.8 3.7 4.3 7-2.1 4.4-9.6 9-9.6 9z"/></svg>`;
 const FALLBACK_SVG =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
-      <rect width="120" height="120" fill="#f1f5f9"/>
-      <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-size="36">🛍️</text>
+      <rect width="120" height="120" fill="#eef1f5"/>
+      <path d="M38 50h44l-4 38H42z" fill="none" stroke="#8b95a7" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M50 50v-6a10 10 0 0 1 20 0v6" fill="none" stroke="#8b95a7" stroke-width="4" stroke-linecap="round"/>
     </svg>`
   );
 
@@ -79,7 +91,12 @@ function updateAuthUI() {
   if (state.user) {
     signInBtn.classList.add('hidden');
     userChip.classList.remove('hidden');
-    document.getElementById('userAvatar').src = state.user.photoURL || FALLBACK_SVG;
+    const avatarSlot = document.getElementById('userAvatar');
+    avatarSlot.innerHTML = '';
+    const avatarImg = document.createElement('img');
+    avatarImg.alt = '';
+    avatarImg.src = state.user.photoURL || FALLBACK_SVG;
+    avatarSlot.appendChild(avatarImg);
     document.getElementById('userName').textContent = state.user.displayName || state.user.email;
   } else {
     signInBtn.classList.remove('hidden');
@@ -207,6 +224,7 @@ async function toggleFavorite(item) {
   await saveUserCloudData();
 
   if (state.category === 'favorites') {
+    renderAisleSign();
     renderFavoritesView();
   } else {
     document.querySelectorAll(`.fav-btn[data-id="${CSS.escape(item.id)}"]`).forEach((btn) => {
@@ -215,7 +233,7 @@ async function toggleFavorite(item) {
       btn.classList.remove('pop');
       void btn.offsetWidth;
       if (active) btn.classList.add('pop');
-      btn.textContent = active ? '♥' : '♡';
+      btn.innerHTML = HEART_SVG(active);
       btn.setAttribute('aria-pressed', String(active));
     });
   }
@@ -225,21 +243,17 @@ function renderSkeletons(count = 4) {
   productListEl.innerHTML = Array.from({ length: count })
     .map(
       () => `
-      <div class="skeleton-card" aria-hidden="true">
-        <div class="sk-box sk-circle"></div>
-        <div class="sk-box sk-thumb"></div>
-        <div class="sk-body">
-          <div class="sk-line short"></div>
-          <div class="sk-line long"></div>
-          <div class="sk-line med"></div>
-        </div>
-        <div class="sk-box sk-price"></div>
+      <div class="product-card skeleton" aria-hidden="true">
+        <div class="sk sk-thumb"></div>
+        <div class="sk-body"><div class="sk sk-line long"></div><div class="sk sk-line short"></div></div>
+        <div class="sk sk-price"></div>
       </div>`
     )
     .join('');
 }
 
 async function loadProducts() {
+  renderAisleSign();
   if (state.category === 'favorites') {
     renderFavoritesView();
     return;
@@ -270,14 +284,16 @@ async function loadProducts() {
       statusBannerEl.classList.add('demo');
       // Setup hint is for the site owner, so it goes to the console instead of the page.
       console.info('PennyCart is in demo mode. Add KROGER / SERPAPI keys in the hosting environment for live local prices.');
-      setStatus(`Sample prices for ${data.totalItems} everyday essentials, cheapest first`);
+      if (!data.totalItems && state.query) setStatus(`No matches for "${state.query}"`, { offerZip: false });
+      else setStatus(`Sample prices for ${data.totalItems} everyday essential${data.totalItems === 1 ? '' : 's'}, cheapest first`);
     }
 
-    renderProductList(data.items || []);
+    renderProductList(data.items || [], { markCheapest: data.page === 1 && !state.query && data.totalItems > 1 });
     renderPagination(data.page, data.totalPages);
   } catch (err) {
     console.error(err);
-    productListEl.innerHTML = '<div class="empty-state">Unable to load products right now. Please try again.</div>';
+    productListEl.innerHTML = `<div class="empty-state"><p>Prices could not load. Check your connection and try again.</p><button type="button" class="ghost-btn" id="retryBtn">Try again</button></div>`;
+    document.getElementById('retryBtn').addEventListener('click', loadProducts);
   }
 }
 
@@ -291,16 +307,16 @@ async function renderFavoritesView() {
   const pageItems = sorted.slice(start, start + PAGE_SIZE);
 
   statusBannerEl.classList.remove('demo');
-  setStatus(`${sorted.length} saved favorite${sorted.length === 1 ? '' : 's'}`, { offerZip: false });
+  setStatus(sorted.length > 1 ? `${sorted.length} saved favorites, cheapest first` : sorted.length ? '1 saved favorite' : '', { offerZip: false });
 
   if (sorted.length === 0) {
     productListEl.innerHTML =
-      '<div class="empty-state">You have no saved favorites yet. Click the ❤️ next to any product photo to save it here!</div>';
+      '<div class="empty-state"><p>Nothing saved yet. Tap the heart on any item to keep it here.</p></div>';
     paginationEl.innerHTML = '';
     return;
   }
 
-  renderProductList(pageItems);
+  renderProductList(pageItems, { markCheapest: state.page === 1 && sorted.length > 1 });
   renderPagination(state.page, totalPages);
 }
 
@@ -329,14 +345,43 @@ function formatPriceParts(price) {
   return { whole, cents };
 }
 
-function renderProductList(items) {
+// "15 oz" -> 5.7¢ / oz. Returns '' when the size has no countable unit.
+function unitPrice(price, size = '') {
+  const m = String(size).toLowerCase().match(/([\d.]+)\s*(fl oz|oz|lb|gal|ct|rolls?|bars?|pack|boxes|sq ft|yds|pair)/);
+  if (!m || !price) return '';
+  const qty = parseFloat(m[1]);
+  if (!qty) return '';
+  const unit = m[2].replace(/s$/, '').replace('boxe', 'box').replace('yd', 'yd');
+  const per = price / qty;
+  return per < 1 ? `${(per * 100).toFixed(per < 0.1 ? 1 : 0)}¢ / ${unit}` : `$${per.toFixed(2)} / ${unit}`;
+}
+
+function renderEmptySearch() {
+  const aisle = AISLES[state.category];
+  const where = aisle ? `in ${aisle.name}` : 'in any aisle';
+  productListEl.innerHTML = `<div class="empty-state"><p>No items match "${escapeHtml(state.query)}" ${where}.</p>
+    <div class="empty-actions">${aisle ? '<button type="button" class="ghost-btn" data-act="all">Search all aisles</button>' : ''}<button type="button" class="ghost-btn" data-act="clear">Clear search</button></div></div>`;
+  productListEl.querySelector('[data-act="clear"]').addEventListener('click', clearSearch);
+  const allBtn = productListEl.querySelector('[data-act="all"]');
+  if (allBtn) allBtn.addEventListener('click', () => document.querySelector('.cat-tab[data-category="all"]').click());
+}
+
+function clearSearch() {
+  state.query = '';
+  document.getElementById('searchInput').value = '';
+  state.page = 1;
+  loadProducts();
+}
+
+function renderProductList(items, { markCheapest = false } = {}) {
   if (!items.length) {
-    productListEl.innerHTML = '<div class="empty-state">No matching products found. Try another search term.</div>';
+    if (state.query) renderEmptySearch();
+    else productListEl.innerHTML = '<div class="empty-state"><p>No items here yet.</p></div>';
     return;
   }
 
   productListEl.innerHTML = '';
-  for (const item of items) {
+  items.forEach((item, index) => {
     const imgSrc = item.image || (item.wikiTopic && state.wikiImageCache[item.wikiTopic]) || FALLBACK_SVG;
     const itemWithResolvedImg = { ...item, image: imgSrc === FALLBACK_SVG ? item.image : imgSrc };
     const favored = isFavorited(item.id);
@@ -346,6 +391,9 @@ function renderProductList(items) {
 
     const card = document.createElement('article');
     card.className = 'product-card';
+    const lowest = markCheapest && index === 0;
+    const unit = unitPrice(item.price, item.size);
+    card.classList.toggle('is-lowest', lowest);
     card.innerHTML = `
       <img class="row-thumb" src="${escapeHtml(imgSrc)}" alt="" loading="lazy" />
 
@@ -356,12 +404,14 @@ function renderProductList(items) {
         <p class="product-sub">
           <span class="retailer-name ${retailerCls}">${escapeHtml(item.retailer)}</span>
           ${item.size ? `<span>${escapeHtml(item.size)}</span>` : ''}
-          ${showCategory ? `<span class="category-text">${escapeHtml(item.category)}</span>` : ''}
+          ${unit ? `<span class="unit-price">${unit}</span>` : ''}
+          ${showCategory && AISLES[item.category] ? `<span class="aisle-no aisle-${item.category} row-aisle"><span class="sr-only">Aisle </span>${AISLES[item.category].no}</span>` : ''}
         </p>
       </div>
 
-      <div class="price" aria-label="$${whole}.${cents}">
-        <span class="price-currency">$</span><span class="price-whole">${whole}</span><span class="price-cents">.${cents}</span>
+      <div class="price-tag">
+        ${lowest ? '<span class="lowest-label">Lowest</span>' : ''}
+        <span class="price" aria-label="$${whole}.${cents}${lowest ? ', lowest price' : ''}"><span class="price-currency">$</span>${whole}<span class="price-cents">.${cents}</span></span>
       </div>
 
       <button
@@ -370,7 +420,7 @@ function renderProductList(items) {
         data-id="${escapeHtml(item.id)}"
         aria-label="Save ${escapeHtml(item.title)} to favorites"
         aria-pressed="${favored}"
-      >${favored ? '♥' : '♡'}</button>
+      >${HEART_SVG(favored)}</button>
     `;
 
     const imgEl = card.querySelector('img');
@@ -383,7 +433,7 @@ function renderProductList(items) {
     });
 
     productListEl.appendChild(card);
-  }
+  });
 }
 
 function renderPagination(currentPage, totalPages) {
@@ -404,13 +454,49 @@ function renderPagination(currentPage, totalPages) {
     return btn;
   };
 
-  paginationEl.appendChild(createBtn('« Prev', currentPage - 1, currentPage === 1));
+  if (totalPages <= 1) return;
+  paginationEl.appendChild(createBtn('Previous', currentPage - 1, currentPage === 1));
 
   for (let p = 1; p <= totalPages; p++) {
     paginationEl.appendChild(createBtn(String(p), p, false, p === currentPage));
   }
 
-  paginationEl.appendChild(createBtn('Next »', currentPage + 1, currentPage === totalPages));
+  paginationEl.appendChild(createBtn('Next', currentPage + 1, currentPage === totalPages));
+}
+
+// The hanging sign over the list: which aisle you are in and what it stocks.
+function renderAisleSign() {
+  const signEl = document.getElementById('aisleSign');
+  document.body.dataset.aisle = state.category;
+  const aisle = AISLES[state.category];
+  let html;
+  if (aisle) {
+    html = `<div class="sign-panel"><span class="sign-no">${aisle.no}</span><h2 class="sign-name">${aisle.name}</h2>
+      <ul class="sign-terms">${aisle.terms.map((t) => `<li><button type="button" data-term="${escapeHtml(t)}">${escapeHtml(t)}</button></li>`).join('')}</ul></div>`;
+  } else if (state.category === 'all') {
+    html = `<div class="sign-panel"><h2 class="sign-name">All aisles</h2>
+      <ul class="sign-terms sign-aisles">${Object.entries(AISLES).map(([key, a]) => `<li><button type="button" data-aisle="${key}"><span class="aisle-no aisle-${key}">${a.no}</span>${a.name}</button></li>`).join('')}</ul></div>`;
+  } else {
+    const n = state.favorites.length;
+    html = `<div class="sign-panel"><span class="sign-icon">${HEART_SVG(true)}</span><h2 class="sign-name">Favorites</h2>
+      <p class="sign-note">${n ? 'Your shortlist across every aisle' : 'Tap a heart on any item to keep it here'}</p></div>`;
+  }
+  signEl.innerHTML = html;
+  if (signEl.dataset.shown && signEl.dataset.shown !== state.category) {
+    signEl.firstElementChild.classList.add('is-swapping');
+  }
+  signEl.dataset.shown = state.category;
+  signEl.querySelectorAll('[data-term]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      document.getElementById('searchInput').value = btn.dataset.term;
+      state.query = btn.dataset.term;
+      state.page = 1;
+      loadProducts();
+    })
+  );
+  signEl.querySelectorAll('[data-aisle]').forEach((btn) =>
+    btn.addEventListener('click', () => document.querySelector(`.cat-tab[data-category="${btn.dataset.aisle}"]`).click())
+  );
 }
 
 // Status line, with a gentle ZIP prompt in place of the old pop-up on first visit.
@@ -425,7 +511,10 @@ function setStatus(text, { offerZip = true } = {}) {
     btn.className = 'status-link';
     btn.textContent = 'Add your ZIP for local stores';
     btn.addEventListener('click', openLocationModal);
-    statusTextEl.append(' · ', btn);
+    const sep = document.createElement('span');
+    sep.className = 'status-sep';
+    sep.textContent = ' · ';
+    statusTextEl.append(sep, btn);
   }
 }
 
@@ -511,14 +600,14 @@ document.getElementById('useGpsBtn').addEventListener('click', () => {
         locationErrorEl.textContent = 'Could not detect ZIP code automatically. Please enter it below.';
         locationErrorEl.classList.remove('hidden');
       } finally {
-        btn.textContent = '📡 Use My Current Location';
+        btn.textContent = 'Use my current location';
         btn.disabled = false;
       }
     },
     () => {
       locationErrorEl.textContent = 'Location permission denied. Please enter your 5-digit ZIP code below.';
       locationErrorEl.classList.remove('hidden');
-      btn.textContent = '📡 Use My Current Location';
+      btn.textContent = 'Use my current location';
       btn.disabled = false;
     }
   );
@@ -526,8 +615,12 @@ document.getElementById('useGpsBtn').addEventListener('click', () => {
 
 document.querySelectorAll('.cat-tab').forEach((tab) => {
   tab.addEventListener('click', () => {
-    document.querySelectorAll('.cat-tab').forEach((t) => t.classList.remove('active'));
+    document.querySelectorAll('.cat-tab').forEach((t) => {
+      t.classList.remove('active');
+      t.removeAttribute('aria-current');
+    });
     tab.classList.add('active');
+    tab.setAttribute('aria-current', 'true');
     state.category = tab.dataset.category;
     state.page = 1;
     loadProducts();
@@ -543,6 +636,10 @@ document.getElementById('searchForm').addEventListener('submit', (e) => {
   } else {
     loadProducts();
   }
+});
+
+document.getElementById('searchInput').addEventListener('search', (e) => {
+  if (!e.target.value && state.query) clearSearch();
 });
 
 updateFavCount();
