@@ -109,6 +109,71 @@ const DEMO_CATALOG = [
   { id: 'y15', category: 'hygiene', title: 'Meijer Ultra Thin Sanitary Pads, 36 Count', size: '36 ct', price: 4.29, retailer: 'Meijer', wikiTopic: 'Menstrual_pad', url: 'https://www.meijer.com/shopping/search.html?text=Sanitary+Pads' }
 ];
 
+// More stores for each staple on the aisle signs, so a search compares prices across retailers.
+// Sample reference prices like the catalog above (demo mode only; live mode fetches real ones).
+const RETAILER_SEARCH = {
+  Walmart: (q) => `https://www.walmart.com/search?q=${q}`,
+  Kroger: (q) => `https://www.kroger.com/search?query=${q}`,
+  Target: (q) => `https://www.target.com/s?searchTerm=${q}`,
+  Meijer: (q) => `https://www.meijer.com/shopping/search.html?text=${q}`,
+  Amazon: (q) => `https://www.amazon.com/s?k=${q}`
+};
+
+const STAPLE_COMPARISONS = [
+  // [category, wikiTopic, size, [[retailer, title, price], ...]]
+  ['food', 'Milk', '1 gal', [['Walmart', 'Great Value Whole Vitamin D Milk, 1 Gallon', 2.98], ['Kroger', 'Kroger Whole Vitamin D Milk, 1 Gallon', 3.19], ['Target', 'Good & Gather Whole Milk, 1 Gallon', 3.29]]],
+  ['food', 'Chicken_egg', '12 ct', [['Kroger', 'Kroger Grade A Large Eggs, 12 Count', 2.29], ['Meijer', 'Meijer Grade A Large Eggs, 12 Count', 2.39], ['Target', 'Good & Gather Grade A Large Eggs, 12 Count', 2.49]]],
+  ['food', 'White_bread', '20 oz', [['Walmart', 'Great Value Classic White Sandwich Bread', 1.52], ['Meijer', 'Meijer White Sandwich Bread', 1.59], ['Target', 'Good & Gather White Sandwich Bread', 1.79]]],
+  ['food', 'White_rice', '32 oz', [['Walmart', 'Great Value Long Grain White Rice, 32 oz', 1.68], ['Kroger', 'Kroger Long Grain White Rice, 32 oz', 1.89], ['Meijer', 'Meijer Long Grain White Rice, 32 oz', 1.99]]],
+  ['food', 'Spaghetti', '16 oz', [['Walmart', 'Great Value Spaghetti Pasta, 16 oz', 1.08], ['Kroger', 'Kroger Spaghetti Pasta, 16 oz', 1.15], ['Target', 'Good & Gather Spaghetti Pasta, 16 oz', 1.19]]],
+  ['food', 'Chicken_as_food', '1 lb', [['Walmart', 'Great Value Boneless Skinless Chicken Breast, per lb', 2.97], ['Meijer', 'Meijer Boneless Skinless Chicken Breast, per lb', 3.29], ['Kroger', 'Kroger Boneless Skinless Chicken Breast, per lb', 3.49], ['Target', 'Good & Gather Boneless Skinless Chicken Breast, per lb', 3.99]]],
+  ['food', 'Banana', '2 lb', [['Meijer', 'Meijer Fresh Bananas, about 2 lb', 1.24], ['Kroger', 'Kroger Fresh Bananas, about 2 lb', 1.29], ['Target', 'Good & Gather Fresh Bananas, about 2 lb', 1.38]]],
+  ['food', 'Peanut_butter', '16 oz', [['Kroger', 'Kroger Creamy Peanut Butter, 16 oz', 2.19], ['Target', 'Good & Gather Creamy Peanut Butter, 16 oz', 2.29], ['Amazon', 'Happy Belly Creamy Peanut Butter, 16 oz', 2.49]]],
+  ['food', 'Breakfast_cereal', '12 oz', [['Walmart', 'Great Value Toasted Whole Grain Oat Cereal, 12 oz', 1.98], ['Meijer', 'Meijer Toasted Oats Cereal, 12 oz', 2.19], ['Kroger', 'Kroger Toasted Oats Cereal, 12 oz', 2.29], ['Target', 'Market Pantry Toasted Oats Cereal, 12 oz', 2.39]]],
+
+  ['household', 'Toilet_paper', '12 rolls', [['Walmart', 'Great Value Ultra Soft Toilet Paper, 12 Mega Rolls', 8.48], ['Kroger', 'Kroger Home Sense Toilet Paper, 12 Mega Rolls', 9.29], ['Amazon', 'Amazon Basics 2-Ply Toilet Paper, 12 Mega Rolls', 9.49]]],
+  ['household', 'Paper_towel', '6 rolls', [['Meijer', 'Meijer Select-A-Size Paper Towels, 6 Rolls', 6.29], ['Kroger', 'Kroger Home Sense Paper Towels, 6 Rolls', 6.49], ['Target', 'Up & Up Paper Towels, 6 Rolls', 6.79]]],
+  ['household', 'Bin_bag', '120 ct', [['Walmart', 'Great Value Tall Kitchen Trash Bags, 13 Gal, 120 ct', 12.97], ['Kroger', 'Kroger Home Sense Tall Kitchen Trash Bags, 13 Gal, 120 ct', 13.99], ['Target', 'Up & Up Tall Kitchen Trash Bags, 13 Gal, 120 ct', 14.29]]],
+  ['household', 'Aluminium_foil', '75 sq ft', [['Walmart', 'Great Value Aluminum Foil, 75 sq ft', 2.78], ['Meijer', 'Meijer Aluminum Foil, 75 sq ft', 3.09], ['Target', 'Up & Up Aluminum Foil, 75 sq ft', 3.19]]],
+  ['household', 'Zipper_storage_bag', '50 ct', [['Walmart', 'Great Value Quart Storage Bags, 50 ct', 2.24], ['Kroger', 'Kroger Quart Storage Bags, 50 ct', 2.49], ['Target', 'Up & Up Quart Storage Bags, 50 ct', 2.59]]],
+  ['household', 'LED_lamp', '4 pack', [['Meijer', 'Meijer LED Light Bulbs, 60W Equiv, 4-Pack', 4.79], ['Target', 'Up & Up LED Light Bulbs, 60W Equiv, 4-Pack', 4.99], ['Amazon', 'Amazon Basics LED Light Bulbs, 60W Equiv, 4-Pack', 5.49]]],
+  ['household', 'AA_battery', '20 ct', [['Walmart', 'Great Value AA Alkaline Batteries, 20-Pack', 8.47], ['Kroger', 'Kroger AA Alkaline Batteries, 20-Pack', 8.79], ['Target', 'Up & Up AA Alkaline Batteries, 20-Pack', 8.99]]],
+
+  ['cleaning', 'Dishwashing_liquid', '24 oz', [['Meijer', 'Meijer Dish Soap, Original Scent, 24 oz', 2.09], ['Kroger', 'Kroger Home Sense Dish Soap, 24 oz', 2.19], ['Target', 'Up & Up Dish Soap, 24 oz', 2.29]]],
+  ['cleaning', 'Laundry_detergent', '100 oz', [['Walmart', 'Great Value Liquid Laundry Detergent, 100 oz', 6.97], ['Kroger', 'Kroger Home Sense Liquid Laundry Detergent, 100 oz', 7.49], ['Target', 'Up & Up Liquid Laundry Detergent, 100 oz', 7.99]]],
+  ['cleaning', 'Cleaning_agent', '32 oz', [['Walmart', 'Great Value All Purpose Cleaner, 32 oz', 1.97], ['Kroger', 'Kroger Home Sense All Purpose Cleaner, 32 oz', 2.29], ['Target', 'Up & Up All Purpose Cleaner, 32 oz', 2.49]]],
+  ['cleaning', 'Bleach', '81 oz', [['Walmart', 'Great Value Concentrated Bleach, 81 oz', 3.24], ['Meijer', 'Meijer Concentrated Bleach, 81 oz', 3.39], ['Target', 'Up & Up Concentrated Bleach, 81 oz', 3.69]]],
+  ['cleaning', 'Wet_wipe', '75 ct', [['Walmart', 'Great Value Disinfecting Wipes, 75 ct', 2.97], ['Kroger', 'Kroger Home Sense Disinfecting Wipes, 75 ct', 3.29], ['Amazon', 'Amazon Basics Disinfecting Wipes, 75 ct', 3.79]]],
+  ['cleaning', 'Sponge_(tool)', '6 ct', [['Meijer', 'Meijer Heavy Duty Scrub Sponges, 6-Pack', 2.89], ['Kroger', 'Kroger Home Sense Scrub Sponges, 6-Pack', 2.99], ['Target', 'Up & Up Scrub Sponges, 6-Pack', 3.19]]],
+  ['cleaning', 'Glass', '32 oz', [['Walmart', 'Great Value Glass Cleaner, 32 oz', 1.98], ['Meijer', 'Meijer Glass Cleaner, 32 oz', 2.09], ['Kroger', 'Kroger Home Sense Glass Cleaner, 32 oz', 2.19]]],
+
+  ['hygiene', 'Toothpaste', '6 oz', [['Meijer', 'Colgate Cavity Protection Fluoride Toothpaste, 6 oz', 1.79], ['Target', 'Colgate Cavity Protection Fluoride Toothpaste, 6 oz', 1.89], ['Kroger', 'Colgate Cavity Protection Fluoride Toothpaste, 6 oz', 1.99]]],
+  ['hygiene', 'Shower_gel', '18 oz', [['Walmart', 'Suave Essentials Refreshing Body Wash, 18 oz', 1.97], ['Kroger', 'Suave Essentials Refreshing Body Wash, 18 oz', 2.29], ['Meijer', 'Suave Essentials Refreshing Body Wash, 18 oz', 2.39]]],
+  ['hygiene', 'Shampoo', '22.5 oz', [['Walmart', 'Suave Essentials Ocean Breeze Shampoo, 22.5 oz', 1.94], ['Meijer', 'Suave Essentials Ocean Breeze Shampoo, 22.5 oz', 2.19], ['Kroger', 'Suave Essentials Ocean Breeze Shampoo, 22.5 oz', 2.29]]],
+  ['hygiene', 'Deodorant', '2.7 oz', [['Meijer', 'Speed Stick Regular Antiperspirant Deodorant', 2.39], ['Kroger', 'Speed Stick Regular Antiperspirant Deodorant', 2.49], ['Target', 'Speed Stick Regular Antiperspirant Deodorant', 2.59]]],
+  ['hygiene', 'Soap', '3 bars', [['Walmart', 'Dial Antibacterial Bar Soap, Gold, 3-Pack', 2.27], ['Target', 'Dial Antibacterial Bar Soap, Gold, 3-Pack', 2.59], ['Amazon', 'Dial Antibacterial Bar Soap, Gold, 3-Pack', 2.79]]],
+  ['hygiene', 'Toothbrush', '4 ct', [['Walmart', 'Equate Soft Toothbrushes, 4-Pack', 1.97], ['Kroger', 'Kroger Soft Toothbrushes, 4-Pack', 2.59], ['Target', 'Up & Up Soft Toothbrushes, 4-Pack', 2.69]]],
+  ['hygiene', 'Liquid_soap', '56 oz', [['Walmart', 'Great Value Liquid Hand Soap Refill, 56 oz', 3.97], ['Kroger', 'Kroger Liquid Hand Soap Refill, 56 oz', 4.29], ['Target', 'Up & Up Liquid Hand Soap Refill, 56 oz', 4.49]]]
+];
+
+STAPLE_COMPARISONS.forEach(([category, wikiTopic, size, offers], g) => {
+  offers.forEach(([retailer, title, price], k) => {
+    DEMO_CATALOG.push({
+      id: `s${g}-${k}`,
+      category,
+      title,
+      size,
+      price,
+      retailer,
+      wikiTopic,
+      url: RETAILER_SEARCH[retailer](encodeURIComponent(title).replace(/%20/g, '+'))
+    });
+  });
+});
+
+// Search ignores case, hyphens and repeated spaces ("All purpose" finds "All-Purpose").
+const normalizeSearch = (text) => String(text).toLowerCase().replace(/[-_]/g, ' ').replace(/\s+/g, ' ').trim();
+
 app.get('/api/reverse-geocode', async (req, res) => {
   const { lat, lon } = req.query;
   if (!lat || !lon || isNaN(Number(lat)) || isNaN(Number(lon))) {
@@ -365,10 +430,8 @@ app.get('/api/products', async (req, res) => {
     mode = 'demo';
     compiled = DEMO_CATALOG.filter((item) => {
       const catMatch = category === 'all' || item.category === category;
-      const qMatch =
-        !query ||
-        item.title.toLowerCase().includes(query.toLowerCase()) ||
-        item.retailer.toLowerCase().includes(query.toLowerCase());
+      const q = normalizeSearch(query);
+      const qMatch = !q || normalizeSearch(item.title).includes(q) || normalizeSearch(item.retailer).includes(q);
       return catMatch && qMatch;
     }).sort((a, b) => a.price - b.price);
   }

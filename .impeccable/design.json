@@ -202,7 +202,7 @@
       "aisle-hygiene": {
         "role": "secondary",
         "displayName": "Pharmacy Rose",
-        "canonical": "#b0365b",
+        "canonical": "#6b4a9b",
         "tonalRamp": [
           "#1c0108",
           "#4e001b",
@@ -422,7 +422,7 @@
       "kind": "nav",
       "refersTo": "aisle-tab",
       "description": "Numbered aisle markers along the header's lower edge; active tab joins the floor.",
-      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab is-active\"><span class=\"ds-no\" style=\"background:#2e7d3a\">1</span>Food</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#b35a0c\">2</span>Household</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#0f7491\">3</span>Cleaning Supplies</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#b0365b\">4</span>Hygiene</button><button class=\"ds-tab\">All Items</button></nav>",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab is-active\"><span class=\"ds-no\" style=\"background:#2e7d3a\">1</span>Food</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#b35a0c\">2</span>Household</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#0f7491\">3</span>Cleaning Supplies</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#6b4a9b\">4</span>Hygiene</button><button class=\"ds-tab\">All Items</button></nav>",
       "css": ".ds-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 12px 12px 0; background: var(--navy, #123063); } .ds-tab { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px; border: none; border-radius: 6px 6px 0 0; background: transparent; color: var(--on-navy-soft, #c9d4ea); font: 600 1.1rem 'Barlow Condensed', 'Barlow', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; transition: background-color 0.2s, color 0.2s; } .ds-tab:not(.is-active):hover { background: var(--navy-deep, #0c2450); color: #fff; } .ds-tab.is-active { background: var(--ground, #eef1f5); color: var(--ink, #14213d); } .ds-tab:focus-visible { outline: 3px solid #fff; outline-offset: -3px; } .ds-no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; color: #fff; font: 700 1rem/1 'Barlow Condensed', 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; }"
     },
     {

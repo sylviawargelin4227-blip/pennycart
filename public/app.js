@@ -24,7 +24,7 @@ const FIREBASE_CONFIG = {
   measurementId: "G-JJR9WWLZXR"
 };
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 
 // Each department is an aisle: its number, name and the staples its sign lists (matches server CATEGORY_TERMS).
 const AISLES = {
@@ -47,7 +47,7 @@ const FALLBACK_SVG =
   );
 
 const state = {
-  category: 'food',
+  category: (() => { const c = localStorage.getItem('pennycart_aisle'); return ['food', 'household', 'cleaning', 'hygiene', 'all'].includes(c) ? c : 'food'; })(),
   page: 1,
   query: '',
   zip: localStorage.getItem('pennycart_zip') || '',
@@ -155,9 +155,9 @@ async function saveUserCloudData() {
 
 document.getElementById('googleSignInBtn').addEventListener('click', async () => {
   if (!isFirebaseConfigured || !auth) {
-    alert(
-      'Google Sign-In requires a free Firebase project.\n\nPaste your FIREBASE_CONFIG in public/app.js and enable Google Sign-In in Firebase Console.'
-    );
+    console.info('Google Sign-In needs FIREBASE_CONFIG in public/app.js and Google sign-in enabled in Firebase.');
+    document.querySelector('#googleSignInBtn .label-long').textContent = 'Sign-in unavailable';
+    document.querySelector('#googleSignInBtn .label-short').textContent = 'Unavailable';
     return;
   }
   try {
@@ -225,7 +225,19 @@ async function toggleFavorite(item) {
 
   if (state.category === 'favorites') {
     renderAisleSign();
-    renderFavoritesView();
+    await renderFavoritesView();
+    if (!isFavorited(item.id)) {
+      setStatus(`Removed ${item.title}`, { offerZip: false });
+      const undo = document.createElement('button');
+      undo.type = 'button';
+      undo.className = 'status-link';
+      undo.textContent = 'Undo';
+      undo.addEventListener('click', () => toggleFavorite(item));
+      const sep = document.createElement('span');
+      sep.className = 'status-sep';
+      sep.textContent = ' · ';
+      statusTextEl.append(sep, undo);
+    }
   } else {
     document.querySelectorAll(`.fav-btn[data-id="${CSS.escape(item.id)}"]`).forEach((btn) => {
       const active = isFavorited(item.id);
@@ -235,6 +247,7 @@ async function toggleFavorite(item) {
       if (active) btn.classList.add('pop');
       btn.innerHTML = HEART_SVG(active);
       btn.setAttribute('aria-pressed', String(active));
+      btn.setAttribute('aria-label', `${active ? 'Remove' : 'Save'} ${item.title} ${active ? 'from' : 'to'} favorites`);
     });
   }
 }
@@ -284,11 +297,17 @@ async function loadProducts() {
       statusBannerEl.classList.add('demo');
       // Setup hint is for the site owner, so it goes to the console instead of the page.
       console.info('PennyCart is in demo mode. Add KROGER / SERPAPI keys in the hosting environment for live local prices.');
-      if (!data.totalItems && state.query) setStatus(`No matches for "${state.query}"`, { offerZip: false });
-      else setStatus(`Sample prices for ${data.totalItems} everyday essential${data.totalItems === 1 ? '' : 's'}, cheapest first`);
+      if (state.query) {
+        setStatus(
+          data.totalItems
+            ? `${state.query}: ${data.totalItems} price${data.totalItems === 1 ? '' : 's'}, cheapest first`
+            : `No matches for "${state.query}"`,
+          { offerZip: false, offerClear: Boolean(data.totalItems) }
+        );
+      } else setStatus(`Sample prices for ${data.totalItems} everyday essential${data.totalItems === 1 ? '' : 's'}, cheapest first`);
     }
 
-    renderProductList(data.items || [], { markCheapest: data.page === 1 && !state.query && data.totalItems > 1 });
+    renderProductList(data.items || [], { markCheapest: Boolean(state.query) && data.page === 1 && data.totalItems > 1 });
     renderPagination(data.page, data.totalPages);
   } catch (err) {
     console.error(err);
@@ -307,16 +326,16 @@ async function renderFavoritesView() {
   const pageItems = sorted.slice(start, start + PAGE_SIZE);
 
   statusBannerEl.classList.remove('demo');
-  setStatus(sorted.length > 1 ? `${sorted.length} saved favorites, cheapest first` : sorted.length ? '1 saved favorite' : '', { offerZip: false });
+  setStatus(sorted.length > 1 ? `${sorted.length} saved favorites, cheapest first` : sorted.length ? '1 saved favorite' : 'Nothing saved yet', { offerZip: false });
 
   if (sorted.length === 0) {
     productListEl.innerHTML =
-      '<div class="empty-state"><p>Nothing saved yet. Tap the heart on any item to keep it here.</p></div>';
+      '<div class="empty-state"><p>Tap the heart on any item to keep it here.</p></div>';
     paginationEl.innerHTML = '';
     return;
   }
 
-  renderProductList(pageItems, { markCheapest: state.page === 1 && sorted.length > 1 });
+  renderProductList(pageItems);
   renderPagination(state.page, totalPages);
 }
 
@@ -327,16 +346,6 @@ function escapeHtml(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
-}
-
-function getRetailerClass(retailer = '') {
-  const r = retailer.toLowerCase();
-  if (r.includes('walmart')) return 'retailer-walmart';
-  if (r.includes('kroger')) return 'retailer-kroger';
-  if (r.includes('target')) return 'retailer-target';
-  if (r.includes('meijer')) return 'retailer-meijer';
-  if (r.includes('amazon')) return 'retailer-amazon';
-  return 'retailer-default';
 }
 
 function formatPriceParts(price) {
@@ -350,7 +359,7 @@ function unitPrice(price, size = '') {
   const m = String(size).toLowerCase().match(/([\d.]+)\s*(fl oz|oz|lb|gal|ct|rolls?|bars?|pack|boxes|sq ft|yds|pair)/);
   if (!m || !price) return '';
   const qty = parseFloat(m[1]);
-  if (!qty) return '';
+  if (!qty || qty === 1) return '';
   const unit = m[2].replace(/s$/, '').replace('boxe', 'box').replace('yd', 'yd');
   const per = price / qty;
   return per < 1 ? `${(per * 100).toFixed(per < 0.1 ? 1 : 0)}¢ / ${unit}` : `$${per.toFixed(2)} / ${unit}`;
@@ -363,7 +372,7 @@ function renderEmptySearch() {
     <div class="empty-actions">${aisle ? '<button type="button" class="ghost-btn" data-act="all">Search all aisles</button>' : ''}<button type="button" class="ghost-btn" data-act="clear">Clear search</button></div></div>`;
   productListEl.querySelector('[data-act="clear"]').addEventListener('click', clearSearch);
   const allBtn = productListEl.querySelector('[data-act="all"]');
-  if (allBtn) allBtn.addEventListener('click', () => document.querySelector('.cat-tab[data-category="all"]').click());
+  if (allBtn) allBtn.addEventListener('click', () => selectAisle('all', { keepQuery: true }));
 }
 
 function clearSearch() {
@@ -385,12 +394,12 @@ function renderProductList(items, { markCheapest = false } = {}) {
     const imgSrc = item.image || (item.wikiTopic && state.wikiImageCache[item.wikiTopic]) || FALLBACK_SVG;
     const itemWithResolvedImg = { ...item, image: imgSrc === FALLBACK_SVG ? item.image : imgSrc };
     const favored = isFavorited(item.id);
-    const showCategory = state.category === 'all' || state.category === 'favorites' || Boolean(state.query);
-    const retailerCls = getRetailerClass(item.retailer);
+    const showCategory = state.category === 'all' || state.category === 'favorites';
     const { whole, cents } = formatPriceParts(item.price);
 
     const card = document.createElement('article');
     card.className = 'product-card';
+    card.setAttribute('role', 'listitem');
     const lowest = markCheapest && index === 0;
     const unit = unitPrice(item.price, item.size);
     card.classList.toggle('is-lowest', lowest);
@@ -402,9 +411,8 @@ function renderProductList(items, { markCheapest = false } = {}) {
           ${escapeHtml(item.title)}<span class="sr-only"> at ${escapeHtml(item.retailer)}, opens in new tab</span>
         </a>
         <p class="product-sub">
-          <span class="retailer-name ${retailerCls}">${escapeHtml(item.retailer)}</span>
+          <span class="retailer-name">${escapeHtml(item.retailer)}</span>
           ${item.size ? `<span>${escapeHtml(item.size)}</span>` : ''}
-          ${unit ? `<span class="unit-price">${unit}</span>` : ''}
           ${showCategory && AISLES[item.category] ? `<span class="aisle-no aisle-${item.category} row-aisle"><span class="sr-only">Aisle </span>${AISLES[item.category].no}</span>` : ''}
         </p>
       </div>
@@ -412,13 +420,14 @@ function renderProductList(items, { markCheapest = false } = {}) {
       <div class="price-tag">
         ${lowest ? '<span class="lowest-label">Lowest</span>' : ''}
         <span class="price" aria-label="$${whole}.${cents}${lowest ? ', lowest price' : ''}"><span class="price-currency">$</span>${whole}<span class="price-cents">.${cents}</span></span>
+        ${unit ? `<span class="unit-price">${unit}</span>` : ''}
       </div>
 
       <button
         class="fav-btn ${favored ? 'favorited' : ''}"
         type="button"
         data-id="${escapeHtml(item.id)}"
-        aria-label="Save ${escapeHtml(item.title)} to favorites"
+        aria-label="${favored ? 'Remove' : 'Save'} ${escapeHtml(item.title)} ${favored ? 'from' : 'to'} favorites"
         aria-pressed="${favored}"
       >${HEART_SVG(favored)}</button>
     `;
@@ -454,12 +463,30 @@ function renderPagination(currentPage, totalPages) {
     return btn;
   };
 
-  if (totalPages <= 1) return;
   paginationEl.appendChild(createBtn('Previous', currentPage - 1, currentPage === 1));
 
-  for (let p = 1; p <= totalPages; p++) {
-    paginationEl.appendChild(createBtn(String(p), p, false, p === currentPage));
-  }
+  // Show the first, last and the pages around the current one; gaps become an ellipsis.
+  const shown = new Set([1, totalPages, currentPage - 1, currentPage, currentPage + 1].filter((p) => p >= 1 && p <= totalPages));
+  let last = 0;
+  [...shown].sort((a, b) => a - b).forEach((p) => {
+    if (p - last > 1) {
+      const gap = document.createElement('span');
+      gap.className = 'page-gap';
+      gap.setAttribute('aria-hidden', 'true');
+      gap.textContent = '…';
+      paginationEl.appendChild(gap);
+    }
+    const btn = createBtn(String(p), p, false, p === currentPage);
+    btn.setAttribute('aria-label', `Page ${p}`);
+    if (p === currentPage) btn.setAttribute('aria-current', 'page');
+    paginationEl.appendChild(btn);
+    last = p;
+  });
+
+  const where = document.createElement('span');
+  where.className = 'page-where';
+  where.textContent = `Page ${currentPage} of ${totalPages}`;
+  paginationEl.appendChild(where);
 
   paginationEl.appendChild(createBtn('Next', currentPage + 1, currentPage === totalPages));
 }
@@ -471,15 +498,15 @@ function renderAisleSign() {
   const aisle = AISLES[state.category];
   let html;
   if (aisle) {
-    html = `<div class="sign-panel"><span class="sign-no">${aisle.no}</span><h2 class="sign-name">${aisle.name}</h2>
-      <ul class="sign-terms">${aisle.terms.map((t) => `<li><button type="button" data-term="${escapeHtml(t)}">${escapeHtml(t)}</button></li>`).join('')}</ul></div>`;
+    html = `<div class="sign-panel"><span class="sign-no">${aisle.no}</span><h2 class="sign-name">${aisle.name}</h2><p class="sign-hint">Tap a staple to compare stores</p>
+      <ul class="sign-terms">${aisle.terms.map((t) => `<li><button type="button" data-term="${escapeHtml(t)}" aria-pressed="${state.query.toLowerCase() === t.toLowerCase()}">${escapeHtml(t)}</button></li>`).join('')}</ul></div>`;
   } else if (state.category === 'all') {
     html = `<div class="sign-panel"><h2 class="sign-name">All aisles</h2>
       <ul class="sign-terms sign-aisles">${Object.entries(AISLES).map(([key, a]) => `<li><button type="button" data-aisle="${key}"><span class="aisle-no aisle-${key}">${a.no}</span>${a.name}</button></li>`).join('')}</ul></div>`;
   } else {
     const n = state.favorites.length;
     html = `<div class="sign-panel"><span class="sign-icon">${HEART_SVG(true)}</span><h2 class="sign-name">Favorites</h2>
-      <p class="sign-note">${n ? 'Your shortlist across every aisle' : 'Tap a heart on any item to keep it here'}</p></div>`;
+      <p class="sign-note">Your shortlist across every aisle</p></div>`;
   }
   signEl.innerHTML = html;
   if (signEl.dataset.shown && signEl.dataset.shown !== state.category) {
@@ -488,6 +515,7 @@ function renderAisleSign() {
   signEl.dataset.shown = state.category;
   signEl.querySelectorAll('[data-term]').forEach((btn) =>
     btn.addEventListener('click', () => {
+      if (state.query.toLowerCase() === btn.dataset.term.toLowerCase()) return clearSearch();
       document.getElementById('searchInput').value = btn.dataset.term;
       state.query = btn.dataset.term;
       state.page = 1;
@@ -495,15 +523,26 @@ function renderAisleSign() {
     })
   );
   signEl.querySelectorAll('[data-aisle]').forEach((btn) =>
-    btn.addEventListener('click', () => document.querySelector(`.cat-tab[data-category="${btn.dataset.aisle}"]`).click())
+    btn.addEventListener('click', () => selectAisle(btn.dataset.aisle))
   );
 }
 
 // Status line, with a gentle ZIP prompt in place of the old pop-up on first visit.
-function setStatus(text, { offerZip = true } = {}) {
+function setStatus(text, { offerZip = true, offerClear = false } = {}) {
   statusTextEl.textContent = text;
   const existing = document.getElementById('statusZipBtn');
   if (existing) existing.remove();
+  if (offerClear) {
+    const clear = document.createElement('button');
+    clear.type = 'button';
+    clear.className = 'status-link';
+    clear.textContent = 'Clear search';
+    clear.addEventListener('click', clearSearch);
+    const sep = document.createElement('span');
+    sep.className = 'status-sep';
+    sep.textContent = ' · ';
+    statusTextEl.append(sep, clear);
+  }
   if (offerZip && !state.zip) {
     const btn = document.createElement('button');
     btn.id = 'statusZipBtn';
@@ -552,16 +591,34 @@ locationModalEl.addEventListener('click', (e) => {
   if (e.target === locationModalEl) closeLocationModal();
 });
 
+const zipInputEl = document.getElementById('zipInput');
+zipInputEl.addEventListener('input', () => {
+  const digits = zipInputEl.value.replace(/\D/g, '').slice(0, 5);
+  if (digits !== zipInputEl.value) zipInputEl.value = digits;
+  zipInputEl.removeAttribute('aria-invalid');
+});
+
+locationModalEl.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const focusable = [...locationModalEl.querySelectorAll('button:not([disabled]), input')];
+  const first = focusable[0];
+  const lastEl = focusable[focusable.length - 1];
+  if (e.shiftKey && document.activeElement === first) { e.preventDefault(); lastEl.focus(); }
+  else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); first.focus(); }
+});
+
 document.getElementById('zipForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const zipVal = document.getElementById('zipInput').value.trim();
   if (!/^\d{5}$/.test(zipVal)) {
-    locationErrorEl.textContent = 'Please enter a valid 5-digit US ZIP code.';
+    locationErrorEl.textContent = 'Enter a 5-digit US ZIP code, for example 40506.';
     locationErrorEl.classList.remove('hidden');
+    zipInputEl.setAttribute('aria-invalid', 'true');
+    zipInputEl.focus();
     return;
   }
+  if (zipVal !== state.zip || !state.cityLabel) state.cityLabel = `ZIP ${zipVal}`;
   state.zip = zipVal;
-  state.cityLabel = `ZIP ${zipVal}`;
   state.page = 1;
   updateLocationLabel();
   await saveUserCloudData();
@@ -613,18 +670,27 @@ document.getElementById('useGpsBtn').addEventListener('click', () => {
   );
 });
 
-document.querySelectorAll('.cat-tab').forEach((tab) => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.cat-tab').forEach((t) => {
-      t.classList.remove('active');
-      t.removeAttribute('aria-current');
-    });
-    tab.classList.add('active');
-    tab.setAttribute('aria-current', 'true');
-    state.category = tab.dataset.category;
-    state.page = 1;
-    loadProducts();
+// Changing aisle starts fresh: a search made in one aisle does not follow you to the next,
+// unless the switch is the search itself (Search all aisles, or searching from Favorites).
+function selectAisle(category, { keepQuery = false } = {}) {
+  document.querySelectorAll('.cat-tab').forEach((t) => {
+    const on = t.dataset.category === category;
+    t.classList.toggle('active', on);
+    if (on) t.setAttribute('aria-current', 'true');
+    else t.removeAttribute('aria-current');
   });
+  if (!keepQuery) {
+    state.query = '';
+    document.getElementById('searchInput').value = '';
+  }
+  state.category = category;
+  state.page = 1;
+  if (category !== 'favorites') localStorage.setItem('pennycart_aisle', category);
+  loadProducts();
+}
+
+document.querySelectorAll('.cat-tab').forEach((tab) => {
+  tab.addEventListener('click', () => selectAisle(tab.dataset.category));
 });
 
 document.getElementById('searchForm').addEventListener('submit', (e) => {
@@ -632,9 +698,17 @@ document.getElementById('searchForm').addEventListener('submit', (e) => {
   state.query = document.getElementById('searchInput').value.trim();
   state.page = 1;
   if (state.category === 'favorites') {
-    document.querySelector('.cat-tab[data-category="all"]').click();
+    selectAisle('all', { keepQuery: true });
   } else {
     loadProducts();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (e.key === '/' && !typing && locationModalEl.classList.contains('hidden')) {
+    e.preventDefault();
+    document.getElementById('searchInput').focus();
   }
 });
 
@@ -644,4 +718,4 @@ document.getElementById('searchInput').addEventListener('search', (e) => {
 
 updateFavCount();
 updateLocationLabel();
-loadProducts();
+selectAisle(state.category);

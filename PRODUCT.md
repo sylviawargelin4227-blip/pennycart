@@ -25,7 +25,7 @@ Undecided. Repository copy claims "real-time lowest prices across Walmart, Kroge
 ## Capabilities and Constraints
 
 - Categories: Food, Household, Cleaning Supplies, Hygiene, All Items, Favorites.
-- Search, cheapest-first sorting, pagination (6 per page), ZIP or GPS location, Google sign-in (Firebase), favorites synced to Firestore and localStorage.
+- Search, cheapest-first sorting, pagination (12 per page), ZIP or GPS location, Google sign-in (Firebase), favorites synced to Firestore and localStorage.
 - Runs in demo mode with a 15-item-per-category reference catalog unless Kroger / SerpApi keys are set; then it fetches live prices. Each item carries one retailer and one price; there is no per-item comparison data.
 - Product photos come from Wikipedia page images, so they show the food or object, not the packaged product.
 - Hosted on Render: https://penny-cart.onrender.com

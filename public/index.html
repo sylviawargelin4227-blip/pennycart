@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#productList">Skip to products</a>
   <header class="site-header">
     <div class="container header-inner">
       <div class="brand">
@@ -32,7 +33,7 @@
         </button>
 
         <div id="authArea">
-          <button id="googleSignInBtn" class="google-btn" type="button">
+          <button id="googleSignInBtn" class="google-btn" type="button" aria-label="Sign in with Google">
             <svg class="google-g" viewBox="0 0 24 24" aria-hidden="true">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
               <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
@@ -63,8 +64,10 @@
             type="search"
             placeholder="Milk, eggs, soap…"
             aria-label="Search products"
+            aria-keyshortcuts="/"
           />
         </div>
+        <kbd class="search-kbd" aria-hidden="true" title="Press / to search">/</kbd>
         <button type="submit"><span class="label-long">Find Lowest Prices</span><span class="label-short">Search</span></button>
       </form>
     </div>
@@ -72,7 +75,7 @@
     <nav class="container category-nav" aria-label="Product Categories">
       <button class="cat-tab active" data-category="food" type="button" aria-current="true"><span class="aisle-no" aria-hidden="true">1</span>Food</button>
       <button class="cat-tab" data-category="household" type="button"><span class="aisle-no" aria-hidden="true">2</span>Household</button>
-      <button class="cat-tab" data-category="cleaning" type="button"><span class="aisle-no" aria-hidden="true">3</span>Cleaning Supplies</button>
+      <button class="cat-tab" data-category="cleaning" type="button"><span class="aisle-no" aria-hidden="true">3</span><span class="label-long">Cleaning Supplies</span><span class="label-short">Cleaning</span></button>
       <button class="cat-tab" data-category="hygiene" type="button"><span class="aisle-no" aria-hidden="true">4</span>Hygiene</button>
       <button class="cat-tab" data-category="all" type="button">All Items</button>
       <button class="cat-tab fav-tab" data-category="favorites" type="button">Favorites <span id="favCount" class="fav-count-pill">0</span>
@@ -86,11 +89,12 @@
     <div id="statusBanner" class="status-banner">
       <div class="status-left">
         <span class="status-dot" aria-hidden="true"></span>
-        <span id="statusText">Loading affordable items...</span>
+        <span id="statusText" role="status">Loading affordable items...</span>
       </div>
     </div>
 
-    <section id="productList" class="product-list" aria-live="polite"></section>
+    <h2 class="sr-only" id="resultsHeading">Products</h2>
+    <section id="productList" class="product-list" role="list" aria-labelledby="resultsHeading" tabindex="-1"></section>
 
     <nav id="pagination" class="pagination" aria-label="Pagination"></nav>
     </div>
@@ -98,7 +102,7 @@
 
   <footer class="site-footer">
     <div class="container">
-      <p>Comparing everyday essentials across Walmart, Kroger, Target, Meijer &amp; Amazon • Click any item to shop directly on the retailer's site.</p>
+      <p>Comparing everyday essentials across Walmart, Kroger, Target, Meijer &amp; Amazon • Select any item to shop directly on the retailer's site.</p>
     </div>
   </footer>
 
@@ -118,9 +122,11 @@
 
       <div class="divider"><span>OR ENTER ZIP CODE</span></div>
 
-      <form id="zipForm" class="zip-form">
+      <form id="zipForm" class="zip-form" novalidate>
         <input
           id="zipInput"
+          aria-label="ZIP code"
+          aria-describedby="locationError"
           type="text"
           inputmode="numeric"
           pattern="[0-9]{5}"
@@ -131,7 +137,7 @@
         <button type="submit" class="secondary-btn">Save ZIP</button>
       </form>
 
-      <p id="locationError" class="error-text hidden"></p>
+      <p id="locationError" class="error-text hidden" role="alert"></p>
       <div class="modal-footer">
         <button id="closeLocModalBtn" class="text-btn" type="button">Cancel</button>
       </div>

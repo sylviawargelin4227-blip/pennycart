@@ -15,7 +15,7 @@ colors:
   aisle-food: "#2e7d3a"
   aisle-household: "#b35a0c"
   aisle-cleaning: "#0f7491"
-  aisle-hygiene: "#b0365b"
+  aisle-hygiene: "#6b4a9b"
   lowest: "#ffd23f"
   heart-off: "#6b7689"
   heart-on: "#c8283f"
@@ -225,10 +225,10 @@ Each department owns one paint. It appears on that department's numbered marker 
 - **Produce Green** (`aisle-food`): Aisle 1, Food.
 - **Hardware Orange** (`aisle-household`): Aisle 2, Household.
 - **Rinse Aqua** (`aisle-cleaning`): Aisle 3, Cleaning Supplies.
-- **Pharmacy Rose** (`aisle-hygiene`): Aisle 4, Hygiene.
+- **Pharmacy Plum** (`aisle-hygiene`): Aisle 4, Hygiene. Plum, not rose, so the saved-heart red stays a state colour no aisle shares (2026-12-10).
 
 ### Tertiary: the reserved tag
-- **Sale-Tag Yellow** (`lowest`): the background of the lowest price in the list, with ink type on it. Nothing else on the page is this yellow. Text selection uses navy and the aisle-tab focus ring uses white, so the yellow stays reserved.
+- **Sale-Tag Yellow** (`lowest`): the background of the lowest price when the list compares one product across stores (a sign word or a search), with ink type on it. Nothing else on the page is this yellow. Text selection uses navy and the aisle-tab focus ring uses white, so the yellow stays reserved.
 
 ### Neutral
 - **Ink** (`ink`): all body type, product titles, prices, retailer names, and type on the yellow tag.
@@ -241,7 +241,7 @@ Each department owns one paint. It appears on that department's numbered marker 
 - **State colours:** `focus` blue for the default focus ring, `heart-on` red and `heart-off` slate for the save heart, `error` red for form errors only.
 
 ### Named Rules
-**The One Yellow Rule.** Sale-tag yellow (`#ffd23f`) marks the single lowest price on the page and nothing else. No department paint may sit near it in hue, and it may never be used as an aisle colour; equally no aisle paint may be used to mark cheapness. (User correction 2026-12-10: the Food green had read as the cheapest highlight.)
+**The One Yellow Rule.** Sale-tag yellow (`#ffd23f`) marks the single lowest price on the page and nothing else, and only when the list compares one product across stores. Browse views rank unlike items (beans against bread), so they carry no tag (re-critique, 2026-12-10). No department paint may sit near it in hue, and it may never be used as an aisle colour; equally no aisle paint may be used to mark cheapness. (User correction 2026-12-10: the Food green had read as the cheapest highlight.)
 
 **The Paint Stays On The Sign Rule.** A department colour appears only on that department's aisle marker, tab chip, row aisle chip and hanging sign. Rows, prices, buttons, links and backgrounds stay navy, ink and neutral.
 
@@ -264,7 +264,8 @@ Each department owns one paint. It appears on that department's numbered marker 
 - **Tag label** (700, 0.85rem, 0.02em): the word "Lowest" above the yellow tag; the only text that announces a price state.
 - **Title** (Barlow 600, 1.05rem, 1.3): product names in rows.
 - **Body** (Barlow 400, 16px, 1.45): base text.
-- **Meta** (Barlow 400, 0.92rem): sizes, unit prices, status line; retailer name in the same line at 700 ink.
+- **Meta** (Barlow 400, 0.92rem): sizes and the status line; retailer name in the same line at 700 ink.
+- **Unit price** (Barlow 400, 0.85rem, muted, tabular): under the price on the tag, the way a shelf tag carries it.
 
 ### Named Rules
 **The Sign Lettering Rule.** If it would be painted on a sign or printed on a shelf tag (aisle numbers, department names, prices, buttons that act like signs), it is Barlow Condensed. If it is read as a sentence, it is Barlow.
@@ -314,13 +315,13 @@ A panel in the open aisle's paint, hung from two 2px wire-grey wires. It carries
 
 ### Shelf list and rows
 - **Container:** one white panel, 1px ruling border, 8px corners, rows divided by 1px rules.
-- **Row:** photo, title (whole row is the link; title underlines on row hover), meta line with bold ink retailer, size and unit price, then price and save heart. Hover tints the row a near-white blue-grey.
+- **Row:** photo, title (whole row is the link; title underlines on row hover), meta line with bold ink retailer and size, then the price tag (price, unit price under it) and save heart. Hover tints the row a near-white blue-grey.
 - **Row aisle chip:** in mixed views a 20px numbered chip in the item's department paint follows the meta line.
 - **Loading:** skeleton rows share the row grid with a floor-grey shimmer.
 - **Empty and error:** centred shelf-grey sentence with secondary buttons that offer the way out.
 
 ### Price tag and lowest tag
-Prices are Barlow Condensed 700 with a small raised currency sign and cents. The first row of a cheapest-first list gets the tag: the price sits on a sale-tag yellow block (3px corners) with "Lowest" above it in the tag label style, and its accessible name adds "lowest price". Only one tag per page.
+Prices are Barlow Condensed 700 with a small raised currency sign and cents. In a one-product comparison (sign word or search), the first row gets the tag: the price sits on a sale-tag yellow block (3px corners) with "Lowest" above it in the tag label style, and its accessible name adds "lowest price". Only one tag per page.
 
 ### Save heart
 44px round hit area, 22px drawn heart in slate; hover tints red on a floor-grey disc, saved state is solid red, and saving pops the heart from 70% scale (0.32s).
