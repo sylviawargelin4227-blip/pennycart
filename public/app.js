@@ -265,12 +265,12 @@ async function loadProducts() {
     if (data.mode === 'live') {
       statusBannerEl.classList.remove('demo');
       const storeInfo = data.storeLabel ? ` · Nearest Kroger: ${data.storeLabel}` : '';
-      setStatus(`${data.totalItems} live prices${state.zip ? ` near ${state.cityLabel || 'ZIP ' + state.zip}` : ''}${storeInfo}`);
+      setStatus(`${data.totalItems} live prices, cheapest first${state.zip ? ` near ${state.cityLabel || 'ZIP ' + state.zip}` : ''}${storeInfo}`);
     } else {
       statusBannerEl.classList.add('demo');
       // Setup hint is for the site owner, so it goes to the console instead of the page.
       console.info('PennyCart is in demo mode. Add KROGER / SERPAPI keys in the hosting environment for live local prices.');
-      setStatus(`Showing sample prices for ${data.totalItems} everyday essentials`);
+      setStatus(`Sample prices for ${data.totalItems} everyday essentials, cheapest first`);
     }
 
     renderProductList(data.items || []);
@@ -347,44 +347,30 @@ function renderProductList(items) {
     const card = document.createElement('article');
     card.className = 'product-card';
     card.innerHTML = `
-      <div class="media-left">
-        <button
-          class="fav-btn ${favored ? 'favorited' : ''}"
-          type="button"
-          data-id="${escapeHtml(item.id)}"
-          aria-label="Save ${escapeHtml(item.title)} to favorites"
-          aria-pressed="${favored}"
-        >${favored ? '♥' : '♡'}</button>
-
-        <a class="thumb-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-          <img src="${escapeHtml(imgSrc)}" alt="" loading="lazy" />
-        </a>
-      </div>
+      <img class="row-thumb" src="${escapeHtml(imgSrc)}" alt="" loading="lazy" />
 
       <div class="product-info">
-        <div class="meta-row">
-          <span class="retailer-badge ${retailerCls}">${escapeHtml(item.retailer)}</span>
-          ${showCategory ? `<span class="category-badge">${escapeHtml(item.category)}</span>` : ''}
-        </div>
         <a class="product-title" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-          ${escapeHtml(item.title)}
+          ${escapeHtml(item.title)}<span class="sr-only"> at ${escapeHtml(item.retailer)}, opens in new tab</span>
         </a>
-        <div class="product-sub">
-          ${item.size ? `<span>Size: ${escapeHtml(item.size)}</span><span>•</span>` : ''}
-          <span>${escapeHtml(item.locationNote || (state.zip ? `Near ZIP ${state.zip}` : 'Direct store link'))}</span>
-        </div>
+        <p class="product-sub">
+          <span class="retailer-name ${retailerCls}">${escapeHtml(item.retailer)}</span>
+          ${item.size ? `<span>${escapeHtml(item.size)}</span>` : ''}
+          ${showCategory ? `<span class="category-text">${escapeHtml(item.category)}</span>` : ''}
+        </p>
       </div>
 
-      <div class="price-col">
-        <div class="price" aria-label="$${whole}.${cents}">
-          <span class="price-currency">$</span>
-          <span class="price-whole">${whole}</span>
-          <span class="price-cents">.${cents}</span>
-        </div>
-        <a class="shop-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">
-          View at ${escapeHtml(item.retailer)} <span aria-hidden="true">↗</span><span class="sr-only">(opens in new tab)</span>
-        </a>
+      <div class="price" aria-label="$${whole}.${cents}">
+        <span class="price-currency">$</span><span class="price-whole">${whole}</span><span class="price-cents">.${cents}</span>
       </div>
+
+      <button
+        class="fav-btn ${favored ? 'favorited' : ''}"
+        type="button"
+        data-id="${escapeHtml(item.id)}"
+        aria-label="Save ${escapeHtml(item.title)} to favorites"
+        aria-pressed="${favored}"
+      >${favored ? '♥' : '♡'}</button>
     `;
 
     const imgEl = card.querySelector('img');
