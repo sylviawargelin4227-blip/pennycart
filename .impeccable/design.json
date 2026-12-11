@@ -1,0 +1,521 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-11T01:16:21Z",
+  "title": "Design System: PennyCart",
+  "extensions": {
+    "colorMeta": {
+      "navy": {
+        "role": "primary",
+        "displayName": "Aisle-Sign Navy",
+        "canonical": "#123063",
+        "tonalRamp": [
+          "#030a1c",
+          "#06214f",
+          "#213e70",
+          "#425e8c",
+          "#647ea9",
+          "#889fc7",
+          "#b1c5e7",
+          "#e7effd"
+        ]
+      },
+      "navy-deep": {
+        "role": "primary",
+        "displayName": "Sign Navy Deep",
+        "canonical": "#0c2450",
+        "tonalRamp": [
+          "#030b1b",
+          "#0a214d",
+          "#273f69",
+          "#475e85",
+          "#697ea2",
+          "#8c9fc0",
+          "#b5c5e1",
+          "#e8effa"
+        ]
+      },
+      "on-navy": {
+        "role": "neutral",
+        "displayName": "On Navy",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "on-navy-soft": {
+        "role": "neutral",
+        "displayName": "Ceiling Mist",
+        "canonical": "#c9d4ea",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#20242b",
+          "#3b404a",
+          "#585e6a",
+          "#767d8c",
+          "#969fb0",
+          "#bac4d9",
+          "#e9eff9"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Floor Tile",
+        "canonical": "#eef1f5",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222427",
+          "#3e4043",
+          "#5b5e61",
+          "#7b7d81",
+          "#9c9fa2",
+          "#c1c4c8",
+          "#edeef0"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#242424",
+          "#404040",
+          "#5d5d5d",
+          "#7d7d7d",
+          "#9e9e9e",
+          "#c4c4c4",
+          "#eeeeee"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "#14213d",
+        "tonalRamp": [
+          "#060b16",
+          "#16233f",
+          "#323f5b",
+          "#515e77",
+          "#717d95",
+          "#949fb4",
+          "#bbc4d7",
+          "#ebeff6"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Shelf Grey",
+        "canonical": "#4f5b6d",
+        "tonalRamp": [
+          "#080b10",
+          "#1c2431",
+          "#364050",
+          "#525e70",
+          "#737e8f",
+          "#959faf",
+          "#bbc5d3",
+          "#ebeff5"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Ruling Grey",
+        "canonical": "#cfd6e1",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#222428",
+          "#3d4045",
+          "#5a5e64",
+          "#797e85",
+          "#999fa8",
+          "#bec5cf",
+          "#ebeff4"
+        ]
+      },
+      "hanger": {
+        "role": "neutral",
+        "displayName": "Wire Grey",
+        "canonical": "#8b95a7",
+        "tonalRamp": [
+          "#090b0f",
+          "#1f242d",
+          "#3a404b",
+          "#565e6c",
+          "#757e8e",
+          "#959fb1",
+          "#bbc5d5",
+          "#ebeff6"
+        ]
+      },
+      "aisle-food": {
+        "role": "secondary",
+        "displayName": "Produce Green",
+        "canonical": "#2e7d3a",
+        "tonalRamp": [
+          "#011002",
+          "#002f00",
+          "#044e17",
+          "#236f30",
+          "#489050",
+          "#71b076",
+          "#9dd5a0",
+          "#def6df"
+        ]
+      },
+      "aisle-household": {
+        "role": "secondary",
+        "displayName": "Hardware Orange",
+        "canonical": "#b35a0c",
+        "tonalRamp": [
+          "#190500",
+          "#460d00",
+          "#6c2800",
+          "#934400",
+          "#ba621f",
+          "#d98851",
+          "#fbb182",
+          "#ffe7d3"
+        ]
+      },
+      "aisle-cleaning": {
+        "role": "secondary",
+        "displayName": "Rinse Aqua",
+        "canonical": "#0f7491",
+        "tonalRamp": [
+          "#000e15",
+          "#002a3d",
+          "#00485f",
+          "#006883",
+          "#3788a4",
+          "#65a9c3",
+          "#93cee5",
+          "#dbf3fd"
+        ]
+      },
+      "aisle-hygiene": {
+        "role": "secondary",
+        "displayName": "Pharmacy Rose",
+        "canonical": "#b0365b",
+        "tonalRamp": [
+          "#1c0108",
+          "#4e001b",
+          "#760d34",
+          "#9f2b50",
+          "#c4506f",
+          "#e37891",
+          "#ffa4b8",
+          "#ffe2e9"
+        ]
+      },
+      "lowest": {
+        "role": "tertiary",
+        "displayName": "Sale-Tag Yellow",
+        "canonical": "#ffd23f",
+        "tonalRamp": [
+          "#100b01",
+          "#312100",
+          "#513d00",
+          "#745a00",
+          "#987904",
+          "#be9a1e",
+          "#e9bf34",
+          "#ffedb5"
+        ]
+      },
+      "heart-off": {
+        "role": "neutral",
+        "displayName": "Heart Slate",
+        "canonical": "#6b7689",
+        "tonalRamp": [
+          "#090b10",
+          "#1e2430",
+          "#38404e",
+          "#545e6f",
+          "#737e91",
+          "#959fb1",
+          "#bbc5d5",
+          "#ebeff6"
+        ]
+      },
+      "heart-on": {
+        "role": "state",
+        "displayName": "Saved Red",
+        "canonical": "#c8283f",
+        "tonalRamp": [
+          "#1f0002",
+          "#560002",
+          "#800018",
+          "#ad1430",
+          "#d53f4e",
+          "#f46d73",
+          "#ff9b9d",
+          "#ffdfde"
+        ]
+      },
+      "focus": {
+        "role": "state",
+        "displayName": "Focus Blue",
+        "canonical": "#1d5bd8",
+        "tonalRamp": [
+          "#000727",
+          "#00126d",
+          "#00329a",
+          "#1651ca",
+          "#3b76eb",
+          "#639bff",
+          "#90c3ff",
+          "#d9efff"
+        ]
+      },
+      "error": {
+        "role": "state",
+        "displayName": "Error Red",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#1f0000",
+          "#560000",
+          "#800000",
+          "#ac1d13",
+          "#ce4c3d",
+          "#ed7666",
+          "#ffa392",
+          "#ffe2da"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "sign-numeral": {
+        "displayName": "Sign numeral",
+        "purpose": "Aisle number on the hanging sign; 2.9rem on phones."
+      },
+      "sign-title": {
+        "displayName": "Sign title",
+        "purpose": "Department name on the sign; 1.65rem on phones."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "PennyCart in the header; 1.65rem on phones."
+      },
+      "price": {
+        "displayName": "Price",
+        "purpose": "Every price; currency and cents at 0.55em raised 0.12em; 1.75rem on phones."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Dialog titles."
+      },
+      "sign-label": {
+        "displayName": "Sign label",
+        "purpose": "Aisle tabs, sign contents, primary and search buttons, page numbers."
+      },
+      "tag-label": {
+        "displayName": "Tag label",
+        "purpose": "The word Lowest above the yellow tag."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Product names in rows."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Retailer, size, unit price, status line."
+      }
+    },
+    "shadows": [
+      {
+        "name": "hung-sign",
+        "value": "0 14px 28px -18px rgba(0, 0, 0, 0.5)",
+        "purpose": "Aisle sign panel only."
+      },
+      {
+        "name": "dialog",
+        "value": "0 24px 48px -20px rgba(0, 0, 0, 0.5)",
+        "purpose": "Location dialog, over rgba(8, 22, 50, 0.72) scrim."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "All state transitions and entrances."
+      },
+      {
+        "name": "state",
+        "value": "0.2s",
+        "purpose": "Hover and colour changes on controls and rows."
+      },
+      {
+        "name": "sign-paint",
+        "value": "0.35s",
+        "purpose": "Sign panel background cross-fade between aisles."
+      },
+      {
+        "name": "sign-drop",
+        "value": "0.5s, translateY(-14px) rotate(-1.5deg) to rest, origin top centre",
+        "purpose": "Sign swings in when the aisle changes."
+      },
+      {
+        "name": "dialog-in",
+        "value": "0.25s, translateY(8px) and fade",
+        "purpose": "Dialog entrance."
+      },
+      {
+        "name": "heart-pop",
+        "value": "0.32s, scale 0.7 to 1",
+        "purpose": "Saving an item."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations 0.01ms",
+        "purpose": "All animation and transition collapse under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "760px"
+      }
+    ],
+    "focus": {
+      "value": "3px solid #1d5bd8, offset 2px",
+      "onSign": "white outline on department paint"
+    }
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Navy sign-lettered action; dialog primary and search submit.",
+      "html": "<button class=\"ds-btn-primary\">Use my current location</button>",
+      "css": ".ds-btn-primary { min-height: 46px; padding: 0 16px; border: none; border-radius: 6px; background: var(--navy, #123063); color: #fff; font: 600 1.1rem 'Barlow Condensed', 'Barlow', system-ui, sans-serif; cursor: pointer; transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-primary:hover { background: var(--navy-deep, #0c2450); } .ds-btn-primary:focus-visible { outline: 3px solid var(--focus, #1d5bd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "White with navy hairline; recovery and secondary actions.",
+      "html": "<button class=\"ds-btn-secondary\">Search all aisles</button>",
+      "css": ".ds-btn-secondary { min-height: 44px; padding: 0 18px; border: 1px solid var(--navy, #123063); border-radius: 6px; background: #fff; color: var(--navy, #123063); font: 600 1rem 'Barlow', system-ui, sans-serif; cursor: pointer; } .ds-btn-secondary:hover { background: var(--ground, #eef1f5); } .ds-btn-secondary:focus-visible { outline: 3px solid var(--focus, #1d5bd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "Search Bar",
+      "kind": "input",
+      "refersTo": "search-field",
+      "description": "White bar on the navy ceiling with drawn magnifier and navy submit.",
+      "html": "<form class=\"ds-search\" onsubmit=\"return false\"><span class=\"ds-search-wrap\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><line x1=\"21\" y1=\"21\" x2=\"16.65\" y2=\"16.65\"/></svg><input placeholder=\"Milk, eggs, soap…\" aria-label=\"Search products\"></span><button>Find Lowest Prices</button></form>",
+      "css": ".ds-search { display: flex; gap: 6px; padding: 4px; background: #fff; border-radius: 6px; box-shadow: 0 0 0 12px var(--navy, #123063); margin: 12px; } .ds-search-wrap { position: relative; flex: 1; display: flex; } .ds-search-wrap svg { position: absolute; left: 12px; top: 13px; width: 18px; height: 18px; color: var(--muted, #4f5b6d); } .ds-search input { flex: 1; height: 44px; padding: 0 12px 0 40px; border: none; border-radius: 4px; font: 400 1rem 'Barlow', system-ui, sans-serif; color: var(--ink, #14213d); } .ds-search input:focus-visible { outline: 3px solid var(--focus, #1d5bd8); } .ds-search button { height: 44px; padding: 0 20px; border: none; border-radius: 4px; background: var(--navy, #123063); color: #fff; font: 600 1.05rem 'Barlow Condensed', 'Barlow', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; } .ds-search button:hover { background: var(--navy-deep, #0c2450); }"
+    },
+    {
+      "name": "Aisle Tabs",
+      "kind": "nav",
+      "refersTo": "aisle-tab",
+      "description": "Numbered aisle markers along the header's lower edge; active tab joins the floor.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-tab is-active\"><span class=\"ds-no\" style=\"background:#2e7d3a\">1</span>Food</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#b35a0c\">2</span>Household</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#0f7491\">3</span>Cleaning Supplies</button><button class=\"ds-tab\"><span class=\"ds-no\" style=\"background:#b0365b\">4</span>Hygiene</button><button class=\"ds-tab\">All Items</button></nav>",
+      "css": ".ds-tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 12px 12px 0; background: var(--navy, #123063); } .ds-tab { display: inline-flex; align-items: center; gap: 9px; min-height: 46px; padding: 0 16px; border: none; border-radius: 6px 6px 0 0; background: transparent; color: var(--on-navy-soft, #c9d4ea); font: 600 1.1rem 'Barlow Condensed', 'Barlow', system-ui, sans-serif; letter-spacing: 0.01em; cursor: pointer; transition: background-color 0.2s, color 0.2s; } .ds-tab:not(.is-active):hover { background: var(--navy-deep, #0c2450); color: #fff; } .ds-tab.is-active { background: var(--ground, #eef1f5); color: var(--ink, #14213d); } .ds-tab:focus-visible { outline: 3px solid #fff; outline-offset: -3px; } .ds-no { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 4px; color: #fff; font: 700 1rem/1 'Barlow Condensed', 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; }"
+    },
+    {
+      "name": "Hanging Aisle Sign",
+      "kind": "custom",
+      "refersTo": "aisle-sign",
+      "description": "The open aisle in its department paint, hung on two wires, contents as quick searches.",
+      "html": "<div class=\"ds-sign\"><div class=\"ds-sign-panel\"><span class=\"ds-sign-no\">1</span><h2 class=\"ds-sign-name\">Food</h2><ul><li><button>Milk</button></li><li><button>Eggs</button></li><li><button>Bread</button></li></ul></div></div>",
+      "css": ".ds-sign { position: relative; width: 272px; padding-top: 40px; } .ds-sign::before, .ds-sign::after { content: ''; position: absolute; top: 0; width: 2px; height: 40px; background: var(--hanger, #8b95a7); } .ds-sign::before { left: 36px; } .ds-sign::after { right: 36px; } .ds-sign-panel { background: var(--aisle-food, #2e7d3a); color: #fff; border-radius: 8px; padding: 22px 22px 18px; box-shadow: 0 14px 28px -18px rgba(0,0,0,0.5); } .ds-sign-no { display: block; font: 700 6rem/0.78 'Barlow Condensed', 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-sign-name { margin: 10px 0 0; font: 700 2.25rem/1 'Barlow Condensed', 'Barlow', system-ui, sans-serif; } .ds-sign ul { list-style: none; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid rgba(255,255,255,0.4); } .ds-sign li + li { border-top: 1px solid rgba(255,255,255,0.18); } .ds-sign ul button { width: 100%; padding: 6px 0; border: none; background: none; color: #fff; font: 600 1.15rem/1.15 'Barlow Condensed', 'Barlow', system-ui, sans-serif; text-align: left; cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 4px; transition: text-decoration-color 0.2s; } .ds-sign ul button:hover, .ds-sign ul button:focus-visible { text-decoration-color: currentColor; outline-color: #fff; }"
+    },
+    {
+      "name": "Shelf Rows with Lowest Tag",
+      "kind": "card",
+      "refersTo": "shelf-list",
+      "description": "One ruled white list; the first row of a cheapest-first list carries the yellow tag.",
+      "html": "<div class=\"ds-list\"><div class=\"ds-row\"><span class=\"ds-thumb\"></span><div><a class=\"ds-title\" href=\"#\">Meijer Black Beans, Canned</a><p class=\"ds-sub\"><b>Meijer</b><span>15 oz</span><span>5.7¢ / oz</span></p></div><div class=\"ds-price-tag\"><span class=\"ds-lowest-label\">Lowest</span><span class=\"ds-price ds-is-lowest\"><small>$</small>0<small>.85</small></span></div></div><div class=\"ds-row\"><span class=\"ds-thumb\"></span><div><a class=\"ds-title\" href=\"#\">Great Value Frozen Sweet Peas</a><p class=\"ds-sub\"><b>Walmart</b><span>12 oz</span><span>8.2¢ / oz</span></p></div><div class=\"ds-price-tag\"><span class=\"ds-price\"><small>$</small>0<small>.98</small></span></div></div></div>",
+      "css": ".ds-list { background: #fff; border: 1px solid var(--rule, #cfd6e1); border-radius: 8px; overflow: hidden; font-family: 'Barlow', system-ui, sans-serif; color: var(--ink, #14213d); } .ds-row { display: grid; grid-template-columns: 60px minmax(0,1fr) auto; align-items: center; gap: 18px; padding: 12px 16px; border-top: 1px solid var(--rule, #cfd6e1); transition: background-color 0.2s; } .ds-row:first-child { border-top: none; } .ds-row:hover { background: #f6f8fb; } .ds-row:hover .ds-title { text-decoration: underline; text-underline-offset: 3px; } .ds-thumb { width: 60px; height: 60px; border-radius: 4px; background: var(--ground, #eef1f5); } .ds-title { font-weight: 600; font-size: 1.05rem; line-height: 1.3; color: inherit; text-decoration: none; } .ds-title:focus-visible { outline: 3px solid var(--focus, #1d5bd8); outline-offset: 2px; } .ds-sub { display: flex; gap: 12px; margin: 3px 0 0; font-size: 0.92rem; color: var(--muted, #4f5b6d); } .ds-sub b { color: var(--ink, #14213d); } .ds-price-tag { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } .ds-price { display: inline-flex; align-items: flex-start; font: 700 2.1rem/1 'Barlow Condensed', 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; } .ds-price small { font-size: 0.55em; margin-top: 0.12em; } .ds-is-lowest { background: var(--lowest, #ffd23f); padding: 4px 8px 3px; border-radius: 3px; } .ds-lowest-label { font: 700 0.85rem/1 'Barlow Condensed', 'Barlow', system-ui, sans-serif; letter-spacing: 0.02em; }"
+    },
+    {
+      "name": "Pagination",
+      "kind": "nav",
+      "refersTo": "page-button",
+      "description": "Square sign-numbered page buttons; current page solid navy.",
+      "html": "<nav class=\"ds-pages\"><button class=\"ds-page\" disabled>Previous</button><button class=\"ds-page is-active\">1</button><button class=\"ds-page\">2</button><button class=\"ds-page\">Next</button></nav>",
+      "css": ".ds-pages { display: flex; gap: 6px; } .ds-page { min-width: 44px; height: 44px; padding: 0 14px; border: 1px solid var(--rule, #cfd6e1); border-radius: 6px; background: #fff; color: var(--ink, #14213d); font: 600 1.05rem 'Barlow Condensed', 'Barlow', system-ui, sans-serif; font-variant-numeric: tabular-nums; cursor: pointer; } .ds-page:hover:not(:disabled):not(.is-active) { border-color: var(--navy, #123063); } .ds-page.is-active { background: var(--navy, #123063); border-color: var(--navy, #123063); color: #fff; } .ds-page:disabled { color: #8d96a5; cursor: not-allowed; } .ds-page:focus-visible { outline: 3px solid var(--focus, #1d5bd8); outline-offset: 2px; }"
+    },
+    {
+      "name": "ZIP Field",
+      "kind": "input",
+      "refersTo": "text-field",
+      "description": "Hairline text field with secondary save button, in the location dialog.",
+      "html": "<form class=\"ds-zip\" onsubmit=\"return false\"><input placeholder=\"5-digit ZIP (e.g. 48104)\"><button>Save ZIP</button></form>",
+      "css": ".ds-zip { display: flex; gap: 8px; } .ds-zip input { flex: 1; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid var(--rule, #cfd6e1); border-radius: 6px; font: 400 1rem 'Barlow', system-ui, sans-serif; color: var(--ink, #14213d); } .ds-zip input:focus-visible { outline: 3px solid var(--focus, #1d5bd8); outline-offset: 2px; } .ds-zip button { height: 46px; padding: 0 16px; border: 1px solid var(--navy, #123063); border-radius: 6px; background: #fff; color: var(--navy, #123063); font: 600 1rem 'Barlow', system-ui, sans-serif; cursor: pointer; } .ds-zip button:hover { background: var(--ground, #eef1f5); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Aisle Signs",
+    "overview": "The store's own wayfinding is the interface. The header is the store ceiling in sign navy; departments are numbered overhead aisle markers hanging from its lower edge; the open aisle hangs above the list on two wires, painted in its department colour, listing what it stocks. Below it the shelf is a single ruled list on white paper, one hairline between rows, prices set large in condensed sign lettering, and the cheapest item carrying the one piece of sale-tag yellow on the screen.\n\nThe system is dense and scannable rather than decorative. Colour is spent on wayfinding (which aisle you are in) and on one signal (which price is lowest); everything else is navy, ink, grey floor and white paper. Depth is the depth of a hung sign: a soft neutral drop under the sign panel and the dialog, nothing else lifted. The world replaced the earlier teal card-grid template look and does not return to it.",
+    "keyCharacteristics": [
+      "Navy shell, cool grey floor, white ruled shelf.",
+      "One colour per department, living only on aisle markers, tab chips, row aisle chips and the hanging sign.",
+      "Sale-tag yellow reserved for the single lowest price.",
+      "Barlow Condensed for everything that is a sign or a price; Barlow for reading text.",
+      "Drawn SVG icons, hairline rules, no emoji."
+    ],
+    "rules": [
+      {
+        "name": "The One Yellow Rule",
+        "body": "Sale-tag yellow (`#ffd23f`) marks the single lowest price on the page and nothing else. No department paint may sit near it in hue, and it may never be used as an aisle colour; equally no aisle paint may be used to mark cheapness. (User correction 2026-12-10: the Food green had read as the cheapest highlight.)",
+        "section": "colors"
+      },
+      {
+        "name": "The Paint Stays On The Sign Rule",
+        "body": "A department colour appears only on that department's aisle marker, tab chip, row aisle chip and hanging sign. Rows, prices, buttons, links and backgrounds stay navy, ink and neutral.",
+        "section": "colors"
+      },
+      {
+        "name": "The Ink Retailer Rule",
+        "body": "Retailer names (Walmart, Kroger, Target, Meijer, Amazon) are set in bold ink, never in brand colours. Colour on this screen belongs to the aisles and the lowest tag.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sign Lettering Rule",
+        "body": "If it would be painted on a sign or printed on a shelf tag (aisle numbers, department names, prices, buttons that act like signs), it is Barlow Condensed. If it is read as a sentence, it is Barlow.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Price Rule",
+        "body": "Prices, aisle numbers and page numbers use tabular figures so columns of prices line up.",
+        "section": "typography"
+      },
+      {
+        "name": "The Neutral Shadow Rule",
+        "body": "Shadows are black at reduced opacity, offset straight down, with a negative spread so they read as hang, not glow. No coloured shadows, no hard offset shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do keep the reserved sale-tag yellow (#ffd23f) on the single lowest price, with ink type on it and the \"Lowest\" label above.",
+      "Do confine each department paint to its aisle marker, tab chip, row aisle chip and hanging sign.",
+      "Do set retailer names in bold ink.",
+      "Do use Barlow Condensed with tabular figures for prices, aisle numbers and sign text, and Barlow for titles and meta.",
+      "Do separate rows with 1px ruling-grey hairlines inside one white list rather than separate cards.",
+      "Do draw icons as inline SVG strokes in currentColor.",
+      "Do keep touch targets at 44px or more, and collapse motion under prefers-reduced-motion."
+    ],
+    "donts": [
+      "Don't give any aisle a hue near the sale-tag yellow, and don't mark cheapness with an aisle paint (the Food green once read as the cheapest highlight).",
+      "Don't use the yellow for selection, focus rings, badges or decoration.",
+      "Don't colour retailer names, prices or rows with retailer brand colours or department paints.",
+      "Don't use coloured or hard offset shadows; elevation is the two neutral hang shadows above.",
+      "Don't go back to the teal card-grid grocery look this world replaced.",
+      "Don't use emoji as icons."
+    ]
+  }
+}
